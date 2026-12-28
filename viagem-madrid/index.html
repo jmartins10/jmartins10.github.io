@@ -2,14 +2,524 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A nossa viagem a Madrid</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma surpresa para ti ❤️</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    min-height:100vh;
+    font-family:Georgia,serif;
+    background:linear-gradient(145deg,#321321,#79283d);
+    color:#fff8ed;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    overflow-x:hidden;
+    padding:20px;
+}
+
+.screen {
+    display:none;
+    width:100%;
+    max-width:650px;
+    animation:appear .8s ease;
+}
+
+.screen.active { display:block; }
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(25px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+h1 {
+    font-size:clamp(35px,8vw,55px);
+    font-weight:normal;
+    margin-bottom:15px;
+}
+
+p {
+    line-height:1.7;
+    color:#f1d9d4;
+    font-size:17px;
+}
+
+button {
+    border:0;
+    background:#e9c18c;
+    color:#4b2030;
+    padding:16px 30px;
+    border-radius:40px;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:20px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+button:hover {
+    transform:scale(1.06);
+    background:#ffe2b7;
+}
+
+/* CAIXA DE PRESENTE */
+
+.gift {
+    width:190px;
+    height:155px;
+    margin:55px auto 35px;
+    position:relative;
+    cursor:pointer;
+    animation:float 2.5s infinite ease-in-out;
+}
+
+@keyframes float {
+    50% {transform:translateY(-10px);}
+}
+
+.box {
+    position:absolute;
+    bottom:0;
+    width:190px;
+    height:115px;
+    background:#a72e45;
+    border-radius:5px 5px 12px 12px;
+    box-shadow:0 15px 35px #16091266;
+}
+
+.box:before {
+    content:"";
+    position:absolute;
+    left:75px;
+    width:40px;
+    height:100%;
+    background:#e7bf7b;
+}
+
+.lid {
+    position:absolute;
+    top:25px;
+    left:-10px;
+    width:210px;
+    height:38px;
+    background:#c34256;
+    border-radius:6px;
+    z-index:2;
+    transition:transform 1s ease;
+    transform-origin:left bottom;
+}
+
+.lid:before {
+    content:"";
+    position:absolute;
+    left:85px;
+    width:40px;
+    height:100%;
+    background:#e7bf7b;
+}
+
+.ribbon {
+    position:absolute;
+    top:-10px;
+    left:67px;
+    width:55px;
+    height:35px;
+    border:9px solid #e7bf7b;
+    border-radius:50%;
+    z-index:3;
+}
+
+.gift.open .lid {
+    transform:translateY(-85px) rotate(-25deg);
+}
+
+.gift.open .ribbon {
+    transform:translateY(-85px) rotate(-25deg);
+    transition:1s;
+}
+
+.gift.open {
+    animation:none;
+}
+
+/* BILHETE */
+
+.ticket {
+    background:#fff8ed;
+    color:#44232e;
+    border-radius:20px;
+    overflow:hidden;
+    margin:35px auto;
+    box-shadow:0 15px 40px #16091266;
+    text-align:left;
+}
+
+.ticket-top {
+    background:#a52e48;
+    color:white;
+    padding:20px;
+    letter-spacing:3px;
+    text-align:center;
+    font-family:Arial,sans-serif;
+    font-size:13px;
+}
+
+.ticket-main {padding:30px 25px;}
+
+.airports {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.airports strong {
+    display:block;
+    font-size:45px;
+    color:#842c43;
+}
+
+.airports span {
+    font:12px Arial,sans-serif;
+    color:#866d72;
+}
+
+.plane {font-size:28px;}
+
+.ticket-details {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    border-top:1px dashed #cbb6ae;
+    padding-top:22px;
+}
+
+.ticket-details span {
+    display:block;
+    font:11px Arial,sans-serif;
+    color:#997d7e;
+    margin-bottom:7px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.ticket-details strong {font-size:20px;}
+
+.ticket-bottom {
+    background:#f0e2d5;
+    padding:15px;
+    text-align:center;
+    color:#842c43;
+    font-size:13px;
+}
+
+/* POPUP */
+
+.overlay {
+    position:fixed;
+    inset:0;
+    background:#160912dc;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:10;
+}
+
+.overlay.show {display:flex;}
+
+.popup {
+    background:#fff8ed;
+    color:#542436;
+    padding:35px 25px;
+    border-radius:22px;
+    max-width:420px;
+    width:100%;
+    animation:appear .5s ease;
+}
+
+.popup p {color:#755b62;}
+
+/* WARNER */
+
+.warner-card {
+    background:#fff8ed;
+    color:#482332;
+    padding:30px 22px;
+    border-radius:20px;
+    margin-top:25px;
+}
+
+.warner-card h2 {
+    color:#a32d47;
+    font-size:35px;
+}
+
+.roller {
+    font-size:75px;
+    margin:20px;
+}
+
+.footer {
+    font-size:11px;
+    opacity:.6;
+    margin-top:40px;
+}
+
+@media(max-width:400px) {
+    .gift {transform:scale(.85);}
+    .airports strong {font-size:36px;}
+    .ticket-main {padding:22px 15px;}
+}
+</style>
 </head>
+
 <body>
 
-    <h1>Madrid espera por nós!</h1>
-    <p>Prepara-te para uma aventura especial.</p>
+<!-- PRIMEIRO ECRÃ -->
+
+<section class="screen active" id="start">
+
+    <div style="font-size:35px">✦ NATAL 2026 ✦</div>
+
+    <h1>Tenho uma surpresa para ti...</h1>
+
+    <p>
+        Este ano o teu presente é diferente.
+        <br>
+        Preparei algo muito especial para nós os dois.
+    </p>
+
+    <div class="gift" onclick="openFirst()">
+        <div class="lid"></div>
+        <div class="ribbon"></div>
+        <div class="box"></div>
+    </div>
+
+    <p>Carrega na caixa para abrir o teu presente ❤️</p>
+
+</section>
+
+
+<!-- BILHETE DE AVIÃO -->
+
+<section class="screen" id="ticketScreen">
+
+    <div style="font-size:13px;letter-spacing:4px">
+        O NOSSO PRÓXIMO DESTINO
+    </div>
+
+    <h1>Vamos viajar! ✈️</h1>
+
+    <p>Faz as malas, amor. Vamos conhecer Madrid!</p>
+
+    <div class="ticket">
+
+        <div class="ticket-top">
+            BOARDING PASS · VIAGEM A DOIS
+        </div>
+
+        <div class="ticket-main">
+
+            <div class="airports">
+
+                <div>
+                    <strong>LIS</strong>
+                    <span>LISBOA</span>
+                </div>
+
+                <div class="plane">✈</div>
+
+                <div>
+                    <strong>MAD</strong>
+                    <span>MADRID</span>
+                </div>
+
+            </div>
+
+            <div class="ticket-details">
+
+                <div>
+                    <span>Voo de ida</span>
+                    <strong>26 FEV 2027</strong>
+                    <p style="color:#842c43;font-size:25px;margin:5px 0">11:00</p>
+                </div>
+
+                <div>
+                    <span>Voo de regresso</span>
+                    <strong>01 MAR 2027</strong>
+                    <p style="color:#842c43;font-size:25px;margin:5px 0">21:00</p>
+                </div>
+
+                <div>
+                    <span>Passageiros</span>
+                    <strong>2 pessoas</strong>
+                </div>
+
+                <div>
+                    <span>Destino</span>
+                    <strong>Madrid ❤️</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="ticket-bottom">
+            O MELHOR DESTINO É ESTAR CONTIGO ❤️
+        </div>
+
+    </div>
+
+    <button onclick="showPopup()">
+        Continuar ❤️
+    </button>
+
+</section>
+
+
+<!-- POPUP SEGUNDA SURPRESA -->
+
+<div class="overlay" id="popup">
+
+    <div class="popup">
+
+        <div style="font-size:45px">🥰</div>
+
+        <h2>Ainda não acabou!</h2>
+
+        <p>
+            Pensavas que era só isto?
+            <br><br>
+            Tenho mais uma surpresa para ti...
+            <br>
+            E acho que vais gostar muito! ❤️
+        </p>
+
+        <button onclick="showSecondGift()">
+            Quero ver a surpresa!
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- SEGUNDO PRESENTE -->
+
+<section class="screen" id="secondGift">
+
+    <div style="font-size:35px">MAIS UMA SURPRESA ❤️</div>
+
+    <h1>Mas ainda tens outro presente!</h1>
+
+    <p>Prepara-te para descobrir o que vamos fazer...</p>
+
+    <div class="gift" onclick="openSecond()">
+        <div class="lid"></div>
+        <div class="ribbon"></div>
+        <div class="box"></div>
+    </div>
+
+    <p>Carrega para abrir a segunda caixa 🎁</p>
+
+</section>
+
+
+<!-- REVELAÇÃO WARNER -->
+
+<section class="screen" id="warner">
+
+    <div style="font-size:13px;letter-spacing:4px">
+        A SEGUNDA SURPRESA
+    </div>
+
+    <h1>Vamos ao Parque Warner! 🎢</h1>
+
+    <div class="warner-card">
+
+        <div class="roller">🎢</div>
+
+        <h2>PARQUE WARNER MADRID</h2>
+
+        <p style="color:#765d63">
+            Um dia inteiro de diversão, adrenalina,
+            gargalhadas e momentos inesquecíveis!
+        </p>
+
+        <div style="font-size:45px;margin:20px">
+            🎬 🎡 🎠
+        </div>
+
+        <h2 style="font-size:26px">
+            Vamos voltar a ser crianças!
+        </h2>
+
+    </div>
+
+    <p style="margin-top:30px;font-size:20px">
+        O melhor presente é viver tudo isto contigo. ❤️
+    </p>
+
+    <h2 style="font-weight:normal">Feliz Natal, meu amor! ❤️</h2>
+
+    <div class="footer">FEITO COM MUITO AMOR · NATAL 2026</div>
+
+</section>
+
+
+<script>
+
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openFirst() {
+
+    const gift=document.querySelector('#start .gift');
+
+    gift.classList.add('open');
+
+    setTimeout(() => {
+        showScreen('ticketScreen');
+    },1100);
+
+}
+
+function showPopup() {
+    document.getElementById('popup').classList.add('show');
+}
+
+function showSecondGift() {
+    document.getElementById('popup').classList.remove('show');
+    showScreen('secondGift');
+}
+
+function openSecond() {
+
+    const gift=document.querySelector('#secondGift .gift');
+
+    gift.classList.add('open');
+
+    setTimeout(() => {
+        showScreen('warner');
+    },1100);
+
+}
+
+</script>
 
 </body>
 </html>
