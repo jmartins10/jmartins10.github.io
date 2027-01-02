@@ -1,525 +1,183 @@
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A tua Prenda de Natal ❤️</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4b1022">
+<title>Uma surpresa para ti ❤️</title>
 <style>
-* { box-sizing:border-box; }
-
-body {
-    margin:0;
-    min-height:100vh;
-    font-family:Georgia,serif;
-    background:linear-gradient(145deg,#321321,#79283d);
-    color:#fff8ed;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    overflow-x:hidden;
-    padding:20px;
-}
-
-.screen {
-    display:none;
-    width:100%;
-    max-width:650px;
-    animation:appear .8s ease;
-}
-
-.screen.active { display:block; }
-
-@keyframes appear {
-    from {opacity:0;transform:translateY(25px);}
-    to {opacity:1;transform:translateY(0);}
-}
-
-h1 {
-    font-size:clamp(35px,8vw,55px);
-    font-weight:normal;
-    margin-bottom:15px;
-}
-
-p {
-    line-height:1.7;
-    color:#f1d9d4;
-    font-size:17px;
-}
-
-button {
-    border:0;
-    background:#e9c18c;
-    color:#4b2030;
-    padding:16px 30px;
-    border-radius:40px;
-    font-size:15px;
-    cursor:pointer;
-    margin-top:20px;
-    font-weight:bold;
-    transition:.3s;
-}
-
-button:hover {
-    transform:scale(1.06);
-    background:#ffe2b7;
-}
-
-/* CAIXA DE PRESENTE */
-
-.gift {
-    width:190px;
-    height:155px;
-    margin:55px auto 35px;
-    position:relative;
-    cursor:pointer;
-    animation:float 2.5s infinite ease-in-out;
-}
-
-@keyframes float {
-    50% {transform:translateY(-10px);}
-}
-
-.box {
-    position:absolute;
-    bottom:0;
-    width:190px;
-    height:115px;
-    background:#a72e45;
-    border-radius:5px 5px 12px 12px;
-    box-shadow:0 15px 35px #16091266;
-}
-
-.box:before {
-    content:"";
-    position:absolute;
-    left:75px;
-    width:40px;
-    height:100%;
-    background:#e7bf7b;
-}
-
-.lid {
-    position:absolute;
-    top:25px;
-    left:-10px;
-    width:210px;
-    height:38px;
-    background:#c34256;
-    border-radius:6px;
-    z-index:2;
-    transition:transform 1s ease;
-    transform-origin:left bottom;
-}
-
-.lid:before {
-    content:"";
-    position:absolute;
-    left:85px;
-    width:40px;
-    height:100%;
-    background:#e7bf7b;
-}
-
-.ribbon {
-    position:absolute;
-    top:-10px;
-    left:67px;
-    width:55px;
-    height:35px;
-    border:9px solid #e7bf7b;
-    border-radius:50%;
-    z-index:3;
-}
-
-.gift.open .lid {
-    transform:translateY(-85px) rotate(-25deg);
-}
-
-.gift.open .ribbon {
-    transform:translateY(-85px) rotate(-25deg);
-    transition:1s;
-}
-
-.gift.open {
-    animation:none;
-}
-
-/* BILHETE */
-
-.ticket {
-    background:#fff8ed;
-    color:#44232e;
-    border-radius:20px;
-    overflow:hidden;
-    margin:35px auto;
-    box-shadow:0 15px 40px #16091266;
-    text-align:left;
-}
-
-.ticket-top {
-    background:#a52e48;
-    color:white;
-    padding:20px;
-    letter-spacing:3px;
-    text-align:center;
-    font-family:Arial,sans-serif;
-    font-size:13px;
-}
-
-.ticket-main {padding:30px 25px;}
-
-.airports {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    text-align:center;
-    margin-bottom:30px;
-}
-
-.airports strong {
-    display:block;
-    font-size:45px;
-    color:#842c43;
-}
-
-.airports span {
-    font:12px Arial,sans-serif;
-    color:#866d72;
-}
-
-.plane {font-size:28px;}
-
-.ticket-details {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:22px;
-    border-top:1px dashed #cbb6ae;
-    padding-top:22px;
-}
-
-.ticket-details span {
-    display:block;
-    font:11px Arial,sans-serif;
-    color:#997d7e;
-    margin-bottom:7px;
-    text-transform:uppercase;
-    letter-spacing:1px;
-}
-
-.ticket-details strong {font-size:20px;}
-
-.ticket-bottom {
-    background:#f0e2d5;
-    padding:15px;
-    text-align:center;
-    color:#842c43;
-    font-size:13px;
-}
-
-/* POPUP */
-
-.overlay {
-    position:fixed;
-    inset:0;
-    background:#160912dc;
-    display:none;
-    justify-content:center;
-    align-items:center;
-    padding:20px;
-    z-index:10;
-}
-
-.overlay.show {display:flex;}
-
-.popup {
-    background:#fff8ed;
-    color:#542436;
-    padding:35px 25px;
-    border-radius:22px;
-    max-width:420px;
-    width:100%;
-    animation:appear .5s ease;
-}
-
-.popup p {color:#755b62;}
-
-/* WARNER */
-
-.warner-card {
-    background:#fff8ed;
-    color:#482332;
-    padding:30px 22px;
-    border-radius:20px;
-    margin-top:25px;
-}
-
-.warner-card h2 {
-    color:#a32d47;
-    font-size:35px;
-}
-
-.roller {
-    font-size:75px;
-    margin:20px;
-}
-
-.footer {
-    font-size:11px;
-    opacity:.6;
-    margin-top:40px;
-}
-
-@media(max-width:400px) {
-    .gift {transform:scale(.85);}
-    .airports strong {font-size:36px;}
-    .ticket-main {padding:22px 15px;}
-}
+*{box-sizing:border-box}
+body{margin:0;background:#210d16;color:#fff4e8;font-family:Georgia,serif;text-align:center}
+main{max-width:650px;margin:auto;padding:35px 20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font-size:clamp(2rem,8vw,3rem);color:#eac98c;margin:12px 0}
+h2{color:#eac98c;font-size:1.6rem}
+p{font-size:1.12rem;line-height:1.7}
+.small{font-size:.9rem;color:#d9bdad}
+.screen{display:none;width:100%;animation:fade .7s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+button{border:1px solid #d9b477;background:#e6c58e;color:#32101d;border-radius:30px;padding:14px 22px;font-size:1rem;font-weight:bold;margin:8px;cursor:pointer}
+button:hover{transform:scale(1.04)}
+.options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.options button{background:#5b1c31;color:#fff4e8;border-color:#bd9362;min-width:42%}
+.gift{font-size:105px;cursor:pointer;display:inline-block;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
+.note{background:#fff1dc;color:#4b1826;padding:20px;border-radius:12px;margin:20px 0;box-shadow:0 8px 30px #0005}
+.ticket{background:#fff4df;color:#45192a;border-radius:18px;padding:24px;margin:20px 0;border:3px dashed #b78a54}
+.ticket h2{color:#7b263e}
+.route{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:25px 0}
+.city{font-size:1.4rem;font-weight:bold}
+.plane{font-size:2rem;animation:fly 2.5s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translateX(-20px) rotate(-8deg)}to{transform:translateX(20px) rotate(8deg)}}
+.count{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:20px 0}
+.unit{background:#5a1b31;padding:12px;border-radius:12px;min-width:70px}
+.unit strong{display:block;font-size:1.5rem;color:#edca8d}
+.unit span{font-size:.75rem}
+.line{height:1px;background:#9c704c;margin:20px 0}
 </style>
 </head>
-
 <body>
+<main>
 
-<!-- PRIMEIRO ECRÃ -->
-
-<section class="screen active" id="start">
-
-    <div style="font-size:35px">✦ NATAL 2026 ✦</div>
-
-    <h1>Tenho uma surpresa para ti...</h1>
-
-    <p>
-        O teu primeiro presente é especial.
-        <br>
-        Preparei algo muito especial para ti mas tens de me levar contigo.
-    </p>
-
-    <div class="gift" onclick="openFirst()">
-        <div class="lid"></div>
-        <div class="ribbon"></div>
-        <div class="box"></div>
-    </div>
-
-    <p>Carrega na caixa para abrir o teu presente ❤️</p>
-
+<section id="welcome" class="screen active">
+  <p class="small">UMA PEQUENA SURPRESA DE NATAL</p>
+  <h1>Tenho algo para ti...</h1>
+  <p>Mas primeiro vais ter de descobrir o que está dentro desta caixa.</p>
+  <div class="gift" onclick="show('guess')">🎁</div>
+  <p class="small">Carrega no presente para começar</p>
 </section>
 
-
-<!-- BILHETE DE AVIÃO -->
-
-<section class="screen" id="ticketScreen">
-
-    <div style="font-size:13px;letter-spacing:4px">
-        O NOSSO PRIMEIRO DESTINO
-    </div>
-
-    <h1>Vamos viajar ! ✈️</h1>
-
-    <p>Faz as malas, amor. Vamos conhecer Madrid!</p>
-
-    <div class="ticket">
-
-        <div class="ticket-top">
-            BOARDING PASS · VIAGEM A DOIS
-        </div>
-
-        <div class="ticket-main">
-
-            <div class="airports">
-
-                <div>
-                    <strong>LIS</strong>
-                    <span>LISBOA</span>
-                </div>
-
-                <div class="plane">✈</div>
-
-                <div>
-                    <strong>MAD</strong>
-                    <span>MADRID</span>
-                </div>
-
-            </div>
-
-            <div class="ticket-details">
-
-                <div>
-                    <span>Voo de ida</span>
-                    <strong>26 FEV 2027</strong>
-                    <p style="color:#842c43;font-size:25px;margin:5px 0">11:00</p>
-                </div>
-
-                <div>
-                    <span>Voo de regresso</span>
-                    <strong>01 MAR 2027</strong>
-                    <p style="color:#842c43;font-size:25px;margin:5px 0">21:00</p>
-                </div>
-
-                <div>
-                    <span>Passageiros</span>
-                    <strong>2 pessoas</strong>
-                </div>
-
-                <div>
-                    <span>Destino</span>
-                    <strong>Madrid </strong>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="ticket-bottom">
-            O MELHOR DESTINO É ESTAR CONTIGO ❤️
-        </div>
-
-    </div>
-
-    <button onclick="showPopup()">
-        Continuar ❤️
-    </button>
-
+<section id="guess" class="screen">
+  <p class="small">PRIMEIRA ETAPA</p>
+  <h1>O que achas que vem dentro desta caixa?</h1>
+  <div class="options">
+    <button onclick="wrong('Caixa pequena para sapatilhas, não? 😂')">Sapatilhas</button>
+    <button onclick="wrong('São caras, prefiro da Hacco 😂')">Birkenstock</button>
+    <button onclick="wrong('Se fosse pelo teu gosto seria Pinderica 😂')">Uma camisola</button>
+    <button onclick="show('q1')">Outro...</button>
+  </div>
+  <p id="wrongMessage"></p>
 </section>
 
-
-<!-- POPUP SEGUNDA SURPRESA -->
-
-<div class="overlay" id="popup">
-
-    <div class="popup">
-
-        <div style="font-size:45px">🥰</div>
-
-        <h2>Ainda não acabou!</h2>
-
-        <p>
-            Pensavas que era só isto?
-            <br><br>
-            Tenho mais uma surpresa para ti...
-            <br>
-            E acho que vais gostar muito! ❤️
-        </p>
-
-        <button onclick="showSecondGift()">
-            Quero ver a surpresa!
-        </button>
-
-    </div>
-
-</div>
-
-
-<!-- SEGUNDO PRESENTE -->
-
-<section class="screen" id="secondGift">
-
-    <div style="font-size:35px">MAIS UMA SURPRESA ❤️</div>
-
-    <h1>Mas ainda tens outro presente!</h1>
-
-    <p>Prepara-te para descobrir o que vamos fazer...</p>
-
-    <div class="gift" onclick="openSecond()">
-        <div class="lid"></div>
-        <div class="ribbon"></div>
-        <div class="box"></div>
-    </div>
-
-    <p>Carrega para abrir a segunda caixa 🎁</p>
-
+<section id="q1" class="screen">
+  <p class="small">SEGUNDA ETAPA · INVESTIGAÇÃO</p>
+  <h1>Vamos ver se me conheces...</h1>
+  <p>Qual foi a primeira noite que dormimos juntos?</p>
+  <div class="options">
+    <button onclick="answer(this,false,'q1msg')">27/28 de outubro</button>
+    <button onclick="answer(this,true,'q1msg')">28/29 de outubro</button>
+  </div>
+  <p id="q1msg"></p>
 </section>
 
-
-<!-- REVELAÇÃO WARNER -->
-
-<section class="screen" id="warner">
-
-    <div style="font-size:13px;letter-spacing:4px">
-        A SEGUNDA SURPRESA
-    </div>
-
-    <h1>Vamos ao Parque Warner! 🎢</h1>
-
-    <div class="warner-card">
-
-        <div class="roller">🎢</div>
-
-        <h2>PARQUE WARNER MADRID</h2>
-
-        <p style="color:#765d63">
-            Um dia inteiro de diversão, adrenalina,
-            gargalhadas e momentos inesquecíveis!
-        </p>
-
-        <div style="font-size:45px;margin:20px">
-            🎬 🎡 🎠
-        </div>
-
-        <h2 style="font-size:26px">
-            Vamos voltar a ser crianças!
-        </h2>
-
-    </div>
-
-    <p style="margin-top:30px;font-size:20px">
-        O melhor presente é viver tudo isto contigo. ❤️
-    </p>
-
-    <h2 style="font-weight:normal">Feliz Natal, meu amor! ❤️</h2>
-
-    <div class="footer">FEITO COM MUITO AMOR · NATAL 2026</div>
-
+<section id="q2" class="screen">
+  <p class="small">ÚLTIMA PERGUNTA</p>
+  <h1>Mais uma coisa...</h1>
+  <p>Qual é o Dia da Cidade de Tomar?</p>
+  <div class="options">
+    <button onclick="answer(this,true,'q2msg')">1 de março</button>
+    <button onclick="answer(this,false,'q2msg')">1 de abril</button>
+  </div>
+  <p id="q2msg"></p>
 </section>
 
+<section id="journey" class="screen">
+  <p class="small">INVESTIGAÇÃO CONCLUÍDA</p>
+  <h1>Surpresa! ✈️</h1>
+  <p>Acho que está na altura de fazermos as malas...</p>
+  <div class="note">
+    <div style="font-size:55px">🗺️</div>
+    <div class="route">
+      <div class="city">LISBOA<br><span class="small">🇵🇹</span></div>
+      <div class="plane">✈️</div>
+      <div class="city">MADRID<br><span class="small">🇪🇸</span></div>
+    </div>
+    <p>O nosso próximo destino!</p>
+  </div>
+  <button onclick="show('flight')">Descobrir a viagem</button>
+</section>
 
+<section id="flight" class="screen">
+  <p class="small">O NOSSO PRÓXIMO DESTINO</p>
+  <h1>Vamos a Madrid! ❤️</h1>
+  <div class="ticket">
+    <p class="small">BILHETE DE VIAGEM · 2 PASSAGEIROS</p>
+    <div class="route">
+      <div><div class="city">LIS</div><small>Lisboa</small></div>
+      <div style="font-size:30px">✈️</div>
+      <div><div class="city">MAD</div><small>Madrid</small></div>
+    </div>
+    <div class="line"></div>
+    <h2>IDA</h2>
+    <h2>26 FEVEREIRO 2027 · 11:00</h2>
+    <div class="line"></div>
+    <h2>REGRESSO</h2>
+    <h2>1 MARÇO 2027 · 21:00</h2>
+    <p class="small">Uma aventura a dois.</p>
+  </div>
+  <h2>Falta pouco para a nossa viagem!</h2>
+  <div class="count">
+    <div class="unit"><strong id="days">--</strong><span>Dias</span></div>
+    <div class="unit"><strong id="hours">--</strong><span>Horas</span></div>
+    <div class="unit"><strong id="minutes">--</strong><span>Minutos</span></div>
+    <div class="unit"><strong id="seconds">--</strong><span>Segundos</span></div>
+  </div>
+  <p>Prepara-te, porque vamos criar memórias incríveis! ❤️</p>
+  <button onclick="show('finish')">Continuar</button>
+</section>
+
+<section id="finish" class="screen">
+  <div style="font-size:65px">❤️✈️</div>
+  <h1>A primeira surpresa está revelada!</h1>
+  <p>Mas ainda não acabou...</p>
+  <div class="note">
+    <h2>Agora abre a caixa!</h2>
+    <p>Procura o primeiro envelope que está lá dentro. Tenho mais uma surpresa à tua espera.</p>
+  </div>
+  <p class="small">E lembra-te... ainda há mais para descobrir.</p>
+</section>
+
+</main>
 <script>
-
-function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(screen => {
-        screen.classList.remove('active');
-    });
-
-    document.getElementById(id).classList.add('active');
-
-    window.scrollTo({top:0,behavior:'smooth'});
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
 }
-
-function openFirst() {
-
-    const gift=document.querySelector('#start .gift');
-
-    gift.classList.add('open');
-
-    setTimeout(() => {
-        showScreen('ticketScreen');
-    },1100);
-
+function wrong(message){
+ const el=document.getElementById('wrongMessage');
+ el.textContent=message;
+ el.style.color='#f1c98b';
 }
-
-function showPopup() {
-    document.getElementById('popup').classList.add('show');
+function answer(btn,correct,target){
+ const el=document.getElementById(target);
+ if(!correct){
+   el.textContent='Hmm... não é essa! Tenta outra vez. 😜';
+   el.style.color='#f1c98b';
+   return;
+ }
+ el.textContent='Muito bem! Sabia que te lembravas. ❤️';
+ el.style.color='#f1c98b';
+ setTimeout(()=>show(target==='q1msg'?'q2':'journey'),1100);
 }
-
-function showSecondGift() {
-    document.getElementById('popup').classList.remove('show');
-    showScreen('secondGift');
+function updateCountdown(){
+ const target=new Date('2027-02-26T11:00:00+00:00').getTime();
+ let diff=target-Date.now();
+ if(diff<=0){
+  document.getElementById('days').textContent='0';
+  document.getElementById('hours').textContent='0';
+  document.getElementById('minutes').textContent='0';
+  document.getElementById('seconds').textContent='0';
+  return;
+ }
+ document.getElementById('days').textContent=Math.floor(diff/86400000);
+ document.getElementById('hours').textContent=Math.floor(diff/3600000)%24;
+ document.getElementById('minutes').textContent=Math.floor(diff/60000)%60;
+ document.getElementById('seconds').textContent=Math.floor(diff/1000)%60;
 }
-
-function openSecond() {
-
-    const gift=document.querySelector('#secondGift .gift');
-
-    gift.classList.add('open');
-
-    setTimeout(() => {
-        showScreen('warner');
-    },1100);
-
-}
-
+updateCountdown();
+setInterval(updateCountdown,1000);
 </script>
-
 </body>
 </html>
