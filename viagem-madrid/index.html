@@ -593,6 +593,8 @@ function initializeTravelMap() {
    ANIMAÇÃO DO AVIÃO
 ========================================= */
 
+
+
 function startJourney() {
 
   if (!travelMap || flightStarted) return;
@@ -600,7 +602,6 @@ function startJourney() {
   flightStarted = true;
 
   const button = document.getElementById('startFlight');
-
   button.disabled = true;
   button.style.display = 'none';
 
@@ -610,9 +611,18 @@ function startJourney() {
   document.getElementById('secretText').textContent =
     'Aperta o cinto... ✈️';
 
-  /*
-    Criar marcador do avião em Lisboa.
-  */
+  const route = [
+    [38.7223, -9.1393], // Lisboa
+    [38.85, -8.4],
+    [39.05, -7.8],
+    [39.3, -7.1],
+    [39.55, -6.5],
+    [39.8, -5.8],
+    [40.05, -5.1],
+    [40.25, -4.5],
+    [40.4168, -3.7038] // Madrid
+  ];
+
   const planeIcon = L.divIcon({
     className: '',
     html: '<div class="plane-marker">✈️</div>',
@@ -620,87 +630,76 @@ function startJourney() {
     iconAnchor: [21, 21]
   });
 
-  planeMarker = L.marker(lisbon, {
+  planeMarker = L.marker(route[0], {
     icon: planeIcon,
     zIndexOffset: 1000
   }).addTo(travelMap);
 
-  /*
-    Linha da rota.
-    Começa apenas com o ponto de partida.
-  */
-  routeLine = L.polyline(
-    [lisbon],
-    {
-      color: '#b78a54',
-      weight: 4,
-      opacity: 0.9,
-      dashArray: '9, 10',
-      lineCap: 'round'
-    }
-  ).addTo(travelMap);
+  routeLine = L.polyline([route[0]], {
+    color: '#b78a54',
+    weight: 4,
+    opacity: 0.95,
+    dashArray: '9, 8'
+  }).addTo(travelMap);
 
-  /*
-    Primeiro a câmara afasta-se de Lisboa
-    para mostrar novamente a Europa.
-  */
+  // Primeiro, mostrar a Europa inteira.
   travelMap.flyToBounds(europeBounds, {
-    padding: [8, 8],
-    duration: 3,
-    easeLinearity: 0.2
+    padding: [15, 15],
+    duration: 3
   });
 
   document.getElementById('flightText').textContent =
-    'A afastar-nos de Lisboa...';
+    'A despedirmo-nos de Lisboa... 🌍';
 
+  // Depois, aproximar à Península Ibérica.
   setTimeout(() => {
 
     document.getElementById('flightText').textContent =
-      'Estamos a sobrevoar a Europa! 🌍';
+      'E lá vamos nós! ✈️';
 
-    animatePlane();
+    travelMap.flyTo([39.55, -6.4], 6.5, {
+      animate: true,
+      duration: 2.5
+    });
 
-  }, 3200);
+    // Começar o movimento depois da aproximação.
+    setTimeout(() => {
+      animatePlane(route);
+    }, 2600);
+
+  }, 3300);
 }
 
 
-/* =========================================
-   MOVIMENTO DO AVIÃO
-========================================= */
+function animatePlane(route) {
 
-function animatePlane() {
-
-  const duration = 9500;
+  const duration = 10000;
   const startTime = performance.now();
 
   let cameraApproaching = false;
 
-  function interpolate(start, end, progress) {
-    return start + (end - start) * progress;
-  }
-
   function getPosition(progress) {
 
-    const segmentCount = flightRoute.length - 1;
-    const scaled = progress * segmentCount;
+    const totalSegments = route.length - 1;
+    const scaledPosition = progress * totalSegments;
 
     const index = Math.min(
-      Math.floor(scaled),
-      segmentCount - 1
+      Math.floor(scaledPosition),
+      totalSegments - 1
     );
 
-    const localProgress = scaled - index;
+    const fraction = scaledPosition - index;
 
-    const a = flightRoute[index];
-    const b = flightRoute[index + 1];
+    const start = route[index];
+    const end = route[index + 1];
 
     return [
-      interpolate(a[0], b[0], localProgress),
-      interpolate(a[1], b[1], localProgress)
+      start[0] + (end[0] - start[0]) * fraction,
+      start[1] + (end[1] - start[1]) * fraction
     ];
   }
 
-  function animate(now) {
+  function move(now) {
 
     const progress = Math.min(
       (now - startTime) / duration,
@@ -709,50 +708,40 @@ function animatePlane() {
 
     const position = getPosition(progress);
 
-    /*
-      Atualizar posição do avião.
-    */
+    // Mover o avião.
     planeMarker.setLatLng(position);
 
-    /*
-      Desenhar a rota progressivamente.
-    */
-    const points = [];
+    // Atualizar continuamente a linha percorrida.
+    const travelledPoints = [];
 
-    const segments = 35;
+    for (let i = 0; i <= 50; i++) {
 
-    for (let i = 0; i <= segments; i++) {
+      const pointProgress = progress * (i / 50);
 
-      const pointProgress = (i / segments) * progress;
-
-      if (pointProgress <= progress) {
-        points.push(getPosition(pointProgress));
-      }
+      travelledPoints.push(
+        getPosition(pointProgress)
+      );
     }
 
-    routeLine.setLatLngs(points);
+    routeLine.setLatLngs(travelledPoints);
 
-    /*
-      Quando o avião estiver a meio da viagem,
-      a câmara começa a aproximar-se de Madrid.
-    */
-    if (progress >= 0.55 && !cameraApproaching) {
+    // Aproximação final quando estiver perto de Madrid.
+    if (progress >= 0.72 && !cameraApproaching) {
 
       cameraApproaching = true;
 
       document.getElementById('flightText').textContent =
-        'Estamos quase a chegar... 🇪🇸';
+        'Estamos quase a chegar a Madrid... 🇪🇸';
 
-      travelMap.flyTo(madrid, 6.5, {
+      travelMap.flyTo(madrid, 8, {
         animate: true,
-        duration: 4,
-        easeLinearity: 0.2
+        duration: 3
       });
     }
 
     if (progress < 1) {
 
-      requestAnimationFrame(animate);
+      requestAnimationFrame(move);
 
     } else {
 
@@ -761,18 +750,21 @@ function animatePlane() {
     }
   }
 
-  requestAnimationFrame(animate);
+  requestAnimationFrame(move);
 }
-
-
-/* =========================================
-   CHEGADA A MADRID
-========================================= */
 
 function finishFlight() {
 
   planeMarker.setLatLng(madrid);
-  routeLine.setLatLngs(flightRoute);
+  routeLine.setLatLngs([
+    [38.7223, -9.1393],
+    [38.9, -8.0],
+    [39.2, -7.0],
+    [39.5, -6.0],
+    [39.8, -5.0],
+    [40.1, -4.5],
+    madrid
+  ]);
 
   document.getElementById('flightText').textContent =
     'Chegámos ao nosso destino! ❤️';
@@ -780,51 +772,29 @@ function finishFlight() {
   document.getElementById('secretText').textContent =
     'Surpresa...';
 
-  /*
-    Aproximação final a Madrid.
-  */
+  // Aproximação final
   travelMap.flyTo(madrid, 9, {
     animate: true,
-    duration: 3,
-    easeLinearity: 0.2
+    duration: 3
   });
 
-  /*
-    Mostrar o nome de Madrid no mapa.
-  */
-  const madridIcon = L.divIcon({
+  const destinationIcon = L.divIcon({
     className: '',
-    html:
-      '<div style="' +
-      'background:#8b2945;' +
-      'color:white;' +
-      'padding:6px 11px;' +
-      'border-radius:8px;' +
-      'font-size:13px;' +
-      'font-weight:bold;' +
-      'white-space:nowrap;' +
-      'box-shadow:0 2px 8px #0004;' +
-      '">MADRID 🇪🇸</div>',
-    iconSize: [105, 30],
-    iconAnchor: [52, 40]
+    html: '<div style="background:#8b2945;color:white;padding:7px 12px;border-radius:8px;font-weight:bold;white-space:nowrap;box-shadow:0 2px 8px #0004;">MADRID 🇪🇸</div>',
+    iconSize: [110, 30],
+    iconAnchor: [55, 40]
   });
 
   L.marker(madrid, {
-    icon: madridIcon,
+    icon: destinationIcon,
     zIndexOffset: 1100
   }).addTo(travelMap);
 
-  /*
-    Só revela o destino depois da aproximação.
-  */
   setTimeout(() => {
-
     document.getElementById('revealDestination').style.display =
       'block';
-
-  }, 3100);
+  }, 3000);
 }
-
 
 /* =========================================
    NAVEGAÇÃO ENTRE ECRÃS
