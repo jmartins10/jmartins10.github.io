@@ -35,6 +35,23 @@ button:hover{transform:scale(1.04)}
 .unit strong{display:block;font-size:1.5rem;color:#edca8d}
 .unit span{font-size:.75rem}
 .line{height:1px;background:#9c704c;margin:20px 0}
+  
+.mapbox{
+  width:100%;
+  margin:20px 0;
+  border:3px solid #d5b77e;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 12px 35px #0005;
+  background:#e9dfc8;
+}
+.mapbox svg{width:100%;height:auto;display:block}
+#plane{transition:transform 2.8s linear}
+#flightPath{transition:stroke-dashoffset 3s ease-in-out}
+#destinationLabel,#destinationDot{
+  transition:opacity 1.2s ease;
+}
+
 </style>
 </head>
 <body>
@@ -62,7 +79,7 @@ button:hover{transform:scale(1.04)}
 
 <section id="q1" class="screen">
   <p class="small">SEGUNDA ETAPA · INVESTIGAÇÃO</p>
-  <h1>Vamos ver se me conheces...</h1>
+  <h1>Vamos ver se sabes...</h1>
   <p>Qual foi a primeira noite que dormimos juntos?</p>
   <div class="options">
     <button onclick="answer(this,false,'q1msg')">27/28 de outubro</button>
@@ -74,29 +91,69 @@ button:hover{transform:scale(1.04)}
 <section id="q2" class="screen">
   <p class="small">ÚLTIMA PERGUNTA</p>
   <h1>Mais uma coisa...</h1>
-  <p>Qual é o Dia da Cidade de Tomar?</p>
+  <p>Algo que gostavas de fazer este ano?</p>
   <div class="options">
-    <button onclick="answer(this,true,'q2msg')">1 de março</button>
-    <button onclick="answer(this,false,'q2msg')">1 de abril</button>
+    <button onclick="answer(this,true,'q2msg')">Viajar</button>
+    <button onclick="answer(this,false,'q2msg')">Spã</button>
   </div>
   <p id="q2msg"></p>
 </section>
 
+
 <section id="journey" class="screen">
-  <p class="small">INVESTIGAÇÃO CONCLUÍDA</p>
-  <h1>Surpresa! ✈️</h1>
-  <p>Acho que está na altura de fazermos as malas...</p>
-  <div class="note">
-    <div style="font-size:55px">🗺️</div>
-    <div class="route">
-      <div class="city">LISBOA<br><span class="small">🇵🇹</span></div>
-      <div class="plane">✈️</div>
-      <div class="city">MADRID<br><span class="small">🇪🇸</span></div>
-    </div>
-    <p>O nosso próximo destino!</p>
+  <p class="small">PREPARA-TE PARA VIAJAR</p>
+  <h1>A nossa aventura começa agora...</h1>
+  <p id="flightText">Vamos levantar voo em Lisboa! 🇵🇹</p>
+
+  <div class="mapbox">
+    <svg id="travelMap" viewBox="0 0 600 360" role="img"
+         aria-label="Mapa ilustrado da viagem de Lisboa até ao destino secreto">
+      <rect width="600" height="360" rx="18" fill="#e9dfc8"/>
+      <path d="M0 0 H600 V360 H0Z" fill="#e9dfc8"/>
+      <path d="M0 250 Q130 200 200 290 T400 260 T600 280 V360 H0Z"
+            fill="#c3d6d1"/>
+      <path d="M90 0 Q130 100 100 180 T120 360"
+            stroke="#fff9ed" stroke-width="5" fill="none"/>
+      <path d="M0 100 Q180 150 280 90 T600 110"
+            stroke="#fff9ed" stroke-width="5" fill="none"/>
+      <path d="M0 300 Q160 260 290 310 T600 280"
+            stroke="#fff9ed" stroke-width="5" fill="none"/>
+
+      <text x="75" y="65" fill="#718a83" font-size="17">PORTUGAL</text>
+      <text x="405" y="65" fill="#718a83" font-size="17">ESPANHA</text>
+
+      <circle cx="105" cy="205" r="8" fill="#8b2945"/>
+      <text x="75" y="235" fill="#4b1826" font-size="20"
+            font-weight="bold">LISBOA</text>
+
+      <circle cx="490" cy="155" r="10" fill="#8b2945"
+              opacity="0" id="destinationDot"/>
+      <text x="420" y="130" fill="#4b1826" font-size="21"
+            font-weight="bold" opacity="0" id="destinationLabel">
+        MADRID
+      </text>
+
+      <path id="flightPath"
+        d="M105 205 Q290 60 490 155"
+        fill="none" stroke="#9d6c44" stroke-width="4"
+        stroke-dasharray="8 10" stroke-dashoffset="600"/>
+
+      <g id="plane" transform="translate(105 205)">
+        <text x="-18" y="12" font-size="37">✈️</text>
+      </g>
+    </svg>
   </div>
-  <button onclick="show('flight')">Descobrir a viagem</button>
+
+  <p id="secretText">Para onde será que vamos? 🤫</p>
+  <button id="startFlight" onclick="startJourney()">Descolar ✈️</button>
+
+  <div id="revealDestination" style="display:none">
+    <h1 style="font-size:2.6rem">DESTINO: MADRID! 🇪🇸</h1>
+    <p>A nossa próxima aventura vai ser inesquecível! ❤️</p>
+    <button onclick="show('flight')">Ver os nossos bilhetes</button>
+  </div>
 </section>
+>
 
 <section id="flight" class="screen">
   <p class="small">O NOSSO PRÓXIMO DESTINO</p>
@@ -140,6 +197,60 @@ button:hover{transform:scale(1.04)}
 
 </main>
 <script>
+  
+function startJourney(){
+  const button=document.getElementById('startFlight');
+  const plane=document.getElementById('plane');
+  const path=document.getElementById('flightPath');
+
+  button.disabled=true;
+  button.style.display='none';
+
+  document.getElementById('flightText').textContent=
+    'A descolar de Lisboa... 🇵🇹';
+
+  path.style.strokeDashoffset='0';
+
+  const start=Date.now();
+  const duration=6000;
+
+  function animate(){
+    const progress=Math.min((Date.now()-start)/duration,1);
+    const t=progress;
+
+    const x=(1-t)*(1-t)*105+
+            2*(1-t)*t*290+t*t*490;
+    const y=(1-t)*(1-t)*205+
+            2*(1-t)*t*60+t*t*155;
+
+    const dx=2*(1-t)*(290-105)+2*t*(490-290);
+    const dy=2*(1-t)*(60-205)+2*t*(155-60);
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+
+    plane.setAttribute(
+      'transform',
+      `translate(${x} ${y}) rotate(${angle})`
+    );
+
+    if(progress<1){
+      requestAnimationFrame(animate);
+    }else{
+      document.getElementById('flightText').textContent=
+        'Chegámos ao nosso destino! ❤️';
+      document.getElementById('secretText').textContent=
+        'Surpresa...';
+      document.getElementById('destinationLabel').style.opacity='1';
+      document.getElementById('destinationDot').style.opacity='1';
+
+      setTimeout(()=>{
+        document.getElementById('revealDestination').style.display='block';
+      },1200);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
 function show(id){
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  document.getElementById(id).classList.add('active');
