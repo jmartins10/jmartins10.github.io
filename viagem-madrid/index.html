@@ -6,57 +6,266 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4b1022">
 <title>Uma surpresa para ti ❤️</title>
+
+<!-- Leaflet: mapas geográficos reais -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#210d16;color:#fff4e8;font-family:Georgia,serif;text-align:center}
-main{max-width:650px;margin:auto;padding:35px 20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
-h1{font-size:clamp(2rem,8vw,3rem);color:#eac98c;margin:12px 0}
-h2{color:#eac98c;font-size:1.6rem}
-p{font-size:1.12rem;line-height:1.7}
-.small{font-size:.9rem;color:#d9bdad}
-.screen{display:none;width:100%;animation:fade .7s ease}
-.screen.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-button{border:1px solid #d9b477;background:#e6c58e;color:#32101d;border-radius:30px;padding:14px 22px;font-size:1rem;font-weight:bold;margin:8px;cursor:pointer}
-button:hover{transform:scale(1.04)}
-.options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
-.options button{background:#5b1c31;color:#fff4e8;border-color:#bd9362;min-width:42%}
-.gift{font-size:105px;cursor:pointer;display:inline-block;animation:bob 2s infinite}
-@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
-.note{background:#fff1dc;color:#4b1826;padding:20px;border-radius:12px;margin:20px 0;box-shadow:0 8px 30px #0005}
-.ticket{background:#fff4df;color:#45192a;border-radius:18px;padding:24px;margin:20px 0;border:3px dashed #b78a54}
-.ticket h2{color:#7b263e}
-.route{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:25px 0}
-.city{font-size:1.4rem;font-weight:bold}
-.plane{font-size:2rem;animation:fly 2.5s ease-in-out infinite alternate}
-@keyframes fly{from{transform:translateX(-20px) rotate(-8deg)}to{transform:translateX(20px) rotate(8deg)}}
-.count{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:20px 0}
-.unit{background:#5a1b31;padding:12px;border-radius:12px;min-width:70px}
-.unit strong{display:block;font-size:1.5rem;color:#edca8d}
-.unit span{font-size:.75rem}
-.line{height:1px;background:#9c704c;margin:20px 0}
-  
-.mapbox{
-  width:100%;
-  margin:20px 0;
-  border:3px solid #d5b77e;
-  border-radius:20px;
-  overflow:hidden;
-  box-shadow:0 12px 35px #0005;
-  background:#e9dfc8;
-}
-.mapbox svg{width:100%;height:auto;display:block}
-#plane{transition:transform 2.8s linear}
-#flightPath{transition:stroke-dashoffset 3s ease-in-out}
-#destinationLabel,#destinationDot{
-  transition:opacity 1.2s ease;
+* {
+  box-sizing: border-box;
 }
 
+body {
+  margin: 0;
+  background: #210d16;
+  color: #fff4e8;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 35px 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1 {
+  font-size: clamp(2rem, 8vw, 3rem);
+  color: #eac98c;
+  margin: 12px 0;
+}
+
+h2 {
+  color: #eac98c;
+  font-size: 1.6rem;
+}
+
+p {
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.small {
+  font-size: .9rem;
+  color: #d9bdad;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  animation: fade .7s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+button {
+  border: 1px solid #d9b477;
+  background: #e6c58e;
+  color: #32101d;
+  border-radius: 30px;
+  padding: 14px 22px;
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 8px;
+  cursor: pointer;
+  transition: transform .2s, opacity .2s;
+}
+
+button:hover {
+  transform: scale(1.04);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.options button {
+  background: #5b1c31;
+  color: #fff4e8;
+  border-color: #bd9362;
+  min-width: 42%;
+}
+
+.gift {
+  font-size: 105px;
+  cursor: pointer;
+  display: inline-block;
+  animation: bob 2s infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+.note {
+  background: #fff1dc;
+  color: #4b1826;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 8px 30px #0005;
+}
+
+.ticket {
+  background: #fff4df;
+  color: #45192a;
+  border-radius: 18px;
+  padding: 24px;
+  margin: 20px 0;
+  border: 3px dashed #b78a54;
+}
+
+.ticket h2 {
+  color: #7b263e;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.city {
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.count {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.unit {
+  background: #5a1b31;
+  padding: 12px;
+  border-radius: 12px;
+  min-width: 70px;
+}
+
+.unit strong {
+  display: block;
+  font-size: 1.5rem;
+  color: #edca8d;
+}
+
+.unit span {
+  font-size: .75rem;
+}
+
+.line {
+  height: 1px;
+  background: #9c704c;
+  margin: 20px 0;
+}
+
+/* MAPA */
+.mapbox {
+  width: 100%;
+  margin: 20px 0;
+  border: 3px solid #d5b77e;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px #0005;
+  background: #f5f5f2;
+  position: relative;
+}
+
+#travelMap {
+  width: 100%;
+  height: 420px;
+  background: #f5f5f2;
+  z-index: 1;
+}
+
+/* Marcador do avião */
+.plane-marker {
+  font-size: 32px;
+  line-height: 36px;
+  width: 42px;
+  height: 42px;
+  text-align: center;
+  filter: drop-shadow(0 2px 3px #5558);
+  transform-origin: center;
+}
+
+/* Marcadores de cidades */
+.city-label {
+  background: transparent;
+  border: none;
+  color: #424242;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow:
+    1px 1px white,
+    -1px -1px white,
+    1px -1px white,
+    -1px 1px white;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+}
+
+/* Pequenos ajustes para telemóvel */
+@media (max-width: 500px) {
+  main {
+    padding: 25px 14px;
+  }
+
+  #travelMap {
+    height: 390px;
+  }
+
+  .ticket {
+    padding: 17px;
+  }
+}
 </style>
 </head>
+
 <body>
 <main>
 
+<!-- PRIMEIRA PÁGINA -->
 <section id="welcome" class="screen active">
   <p class="small">UMA PEQUENA SURPRESA DE NATAL</p>
   <h1>Tenho algo para ti...</h1>
@@ -65,230 +274,682 @@ button:hover{transform:scale(1.04)}
   <p class="small">Carrega no presente para começar</p>
 </section>
 
+<!-- ADIVINHA -->
 <section id="guess" class="screen">
   <p class="small">PRIMEIRA ETAPA</p>
   <h1>O que achas que vem dentro desta caixa?</h1>
+
   <div class="options">
-    <button onclick="wrong('Caixa pequena para sapatilhas, não? 😂')">Sapatilhas</button>
-    <button onclick="wrong('São caras, prefiro da Hacco 😂')">Birkenstock</button>
-    <button onclick="wrong('Se fosse pelo teu gosto seria Pinderica 😂')">Uma camisola</button>
-    <button onclick="show('q1')">Outro...</button>
+    <button onclick="wrong('Caixa pequena para sapatilhas, não? 😂')">
+      Sapatilhas
+    </button>
+
+    <button onclick="wrong('São caras, prefiro da Hacco 😂')">
+      Birkenstock
+    </button>
+
+    <button onclick="wrong('Se fosse pelo teu gosto seria Pinderica 😂')">
+      Uma camisola
+    </button>
+
+    <button onclick="show('q1')">
+      Outro...
+    </button>
   </div>
+
   <p id="wrongMessage"></p>
 </section>
 
+<!-- PERGUNTA 1 -->
 <section id="q1" class="screen">
   <p class="small">SEGUNDA ETAPA · INVESTIGAÇÃO</p>
   <h1>Vamos ver se sabes...</h1>
   <p>Qual foi a primeira noite que dormimos juntos?</p>
+
   <div class="options">
-    <button onclick="answer(this,false,'q1msg')">27/28 de outubro</button>
-    <button onclick="answer(this,true,'q1msg')">28/29 de outubro</button>
+    <button onclick="answer(this,false,'q1msg')">
+      27/28 de outubro
+    </button>
+
+    <button onclick="answer(this,true,'q1msg')">
+      28/29 de outubro
+    </button>
   </div>
+
   <p id="q1msg"></p>
 </section>
 
+<!-- PERGUNTA 2 -->
 <section id="q2" class="screen">
   <p class="small">ÚLTIMA PERGUNTA</p>
   <h1>Mais uma coisa...</h1>
   <p>Algo que gostavas de fazer este ano?</p>
+
   <div class="options">
-    <button onclick="answer(this,true,'q2msg')">Viajar</button>
-    <button onclick="answer(this,false,'q2msg')">Spã</button>
+    <button onclick="answer(this,true,'q2msg')">
+      Viajar
+    </button>
+
+    <button onclick="answer(this,false,'q2msg')">
+      Escapadinha a 2 / Spã 
+    </button>
   </div>
+
   <p id="q2msg"></p>
 </section>
 
-
+<!-- VIAGEM E MAPA -->
 <section id="journey" class="screen">
   <p class="small">PREPARA-TE PARA VIAJAR</p>
   <h1>A nossa aventura começa agora...</h1>
-  <p id="flightText">Vamos levantar voo em Lisboa! 🇵🇹</p>
+
+  <p id="flightText">
+    Vamos descobrir de onde começa a nossa viagem! 🇪🇺
+  </p>
 
   <div class="mapbox">
-    <svg id="travelMap" viewBox="0 0 600 360" role="img"
-         aria-label="Mapa ilustrado da viagem de Lisboa até ao destino secreto">
-      <rect width="600" height="360" rx="18" fill="#e9dfc8"/>
-      <path d="M0 0 H600 V360 H0Z" fill="#e9dfc8"/>
-      <path d="M0 250 Q130 200 200 290 T400 260 T600 280 V360 H0Z"
-            fill="#c3d6d1"/>
-      <path d="M90 0 Q130 100 100 180 T120 360"
-            stroke="#fff9ed" stroke-width="5" fill="none"/>
-      <path d="M0 100 Q180 150 280 90 T600 110"
-            stroke="#fff9ed" stroke-width="5" fill="none"/>
-      <path d="M0 300 Q160 260 290 310 T600 280"
-            stroke="#fff9ed" stroke-width="5" fill="none"/>
-
-    
-      
-
-      <circle cx="105" cy="205" r="8" fill="#8b2945"/>
-      <text x="75" y="235" fill="#4b1826" font-size="20"
-            font-weight="bold">LISBOA</text>
-
-      <circle cx="490" cy="155" r="10" fill="#8b2945"
-              opacity="0" id="destinationDot"/>
-      <text x="420" y="130" fill="#4b1826" font-size="21"
-            font-weight="bold" opacity="0" id="destinationLabel">
-        MADRID
-      </text>
-
-      <path id="flightPath"
-        d="M105 205 Q290 60 490 155"
-        fill="none" stroke="#9d6c44" stroke-width="4"
-        stroke-dasharray="8 10" stroke-dashoffset="600"/>
-
-      <g id="plane" transform="translate(105 205)">
-        <text x="-18" y="12" font-size="37">✈️</text>
-      </g>
-    </svg>
+    <div
+      id="travelMap"
+      role="img"
+      aria-label="Mapa geográfico da Europa com a rota de Lisboa a Madrid"
+    ></div>
   </div>
 
-  <p id="secretText">Para onde será que vamos? 🤫</p>
-  <button id="startFlight" onclick="startJourney()">Descolar ✈️</button>
+  <p id="secretText">
+    A nossa viagem começa em Portugal... 🤫
+  </p>
+
+  <button
+    id="startFlight"
+    onclick="startJourney()"
+    style="display:none"
+  >
+    Descolar ✈️
+  </button>
 
   <div id="revealDestination" style="display:none">
-    <h1 style="font-size:2.6rem">DESTINO: MADRID! 🇪🇸</h1>
+    <h1 style="font-size:2.6rem">
+      DESTINO: MADRID! 🇪🇸
+    </h1>
+
     <p>A nossa próxima aventura vai ser inesquecível! ❤️</p>
-    <button onclick="show('flight')">Ver os nossos bilhetes</button>
+
+    <button onclick="show('flight')">
+      Ver os nossos bilhetes
+    </button>
   </div>
 </section>
->
 
+<!-- BILHETE -->
 <section id="flight" class="screen">
   <p class="small">O NOSSO PRÓXIMO DESTINO</p>
   <h1>Vamos a Madrid! ❤️</h1>
+
   <div class="ticket">
     <p class="small">BILHETE DE VIAGEM · 2 PASSAGEIROS</p>
+
     <div class="route">
-      <div><div class="city">LIS</div><small>Lisboa</small></div>
+      <div>
+        <div class="city">LIS</div>
+        <small>Lisboa</small>
+      </div>
+
       <div style="font-size:30px">✈️</div>
-      <div><div class="city">MAD</div><small>Madrid</small></div>
+
+      <div>
+        <div class="city">MAD</div>
+        <small>Madrid</small>
+      </div>
     </div>
+
     <div class="line"></div>
+
     <h2>IDA</h2>
     <h2>26 FEVEREIRO 2027 · 11:00</h2>
+
     <div class="line"></div>
+
     <h2>REGRESSO</h2>
     <h2>1 MARÇO 2027 · 21:00</h2>
+
     <p class="small">Uma aventura a dois.</p>
   </div>
+
   <h2>Falta pouco para a nossa viagem!</h2>
+
   <div class="count">
-    <div class="unit"><strong id="days">--</strong><span>Dias</span></div>
-    <div class="unit"><strong id="hours">--</strong><span>Horas</span></div>
-    <div class="unit"><strong id="minutes">--</strong><span>Minutos</span></div>
-    <div class="unit"><strong id="seconds">--</strong><span>Segundos</span></div>
+    <div class="unit">
+      <strong id="days">--</strong>
+      <span>Dias</span>
+    </div>
+
+    <div class="unit">
+      <strong id="hours">--</strong>
+      <span>Horas</span>
+    </div>
+
+    <div class="unit">
+      <strong id="minutes">--</strong>
+      <span>Minutos</span>
+    </div>
+
+    <div class="unit">
+      <strong id="seconds">--</strong>
+      <span>Segundos</span>
+    </div>
   </div>
+
   <p>Prepara-te, porque vamos criar memórias incríveis! ❤️</p>
-  <button onclick="show('finish')">Continuar</button>
+
+  <button onclick="show('finish')">
+    Continuar
+  </button>
 </section>
 
+<!-- FINAL -->
 <section id="finish" class="screen">
   <div style="font-size:65px">❤️✈️</div>
+
   <h1>A primeira surpresa está revelada!</h1>
   <p>Mas ainda não acabou...</p>
+
   <div class="note">
     <h2>Agora abre a caixa!</h2>
-    <p>Procura o primeiro envelope que está lá dentro. Tenho mais uma surpresa à tua espera.</p>
+    <p>
+      Procura o primeiro envelope que está lá dentro.
+      Tenho mais uma surpresa à tua espera.
+    </p>
   </div>
-  <p class="small">E lembra-te... ainda há mais para descobrir.</p>
+
+  <p class="small">
+    E lembra-te... ainda há mais para descobrir.
+  </p>
 </section>
 
 </main>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-  
-function startJourney(){
-  const button=document.getElementById('startFlight');
-  const plane=document.getElementById('plane');
-  const path=document.getElementById('flightPath');
+/* =========================================
+   CONFIGURAÇÃO DO MAPA
+========================================= */
 
-  button.disabled=true;
-  button.style.display='none';
+let travelMap = null;
+let mapInitialized = false;
+let flightStarted = false;
+let planeMarker = null;
+let routeLine = null;
 
-  document.getElementById('flightText').textContent=
-    'A descolar de Lisboa... 🇵🇹';
+const lisbon = [38.7223, -9.1393];
+const madrid = [40.4168, -3.7038];
 
-  path.style.strokeDashoffset='0';
+/*
+  Área da Europa:
+  Inclui Portugal, Espanha, França, Reino Unido,
+  Alemanha, Itália e Hungria.
+*/
+const europeBounds = L.latLngBounds(
+  [34, -12],
+  [71, 33]
+);
 
-  const start=Date.now();
-  const duration=6000;
+/*
+  Pontos intermédios da rota.
+  A curva é apenas uma animação visual.
+*/
+const flightRoute = [
+  lisbon,
+  [39.0, -8.0],
+  [39.5, -6.5],
+  [40.0, -5.2],
+  [40.3, -4.4],
+  madrid
+];
 
-  function animate(){
-    const progress=Math.min((Date.now()-start)/duration,1);
-    const t=progress;
 
-    const x=(1-t)*(1-t)*105+
-            2*(1-t)*t*290+t*t*490;
-    const y=(1-t)*(1-t)*205+
-            2*(1-t)*t*60+t*t*155;
+/* =========================================
+   INICIALIZAR MAPA
+========================================= */
 
-    const dx=2*(1-t)*(290-105)+2*t*(490-290);
-    const dy=2*(1-t)*(60-205)+2*t*(155-60);
-    const angle=Math.atan2(dy,dx)*180/Math.PI;
+function initializeTravelMap() {
 
-    plane.setAttribute(
-      'transform',
-      `translate(${x} ${y}) rotate(${angle})`
+  if (mapInitialized) {
+    setTimeout(() => {
+      travelMap.invalidateSize();
+    }, 200);
+    return;
+  }
+
+  const mapElement = document.getElementById('travelMap');
+
+  if (!mapElement || !window.L) {
+    document.getElementById('flightText').textContent =
+      'Não foi possível carregar o mapa. Verifica a ligação à Internet.';
+    return;
+  }
+
+  mapInitialized = true;
+
+  travelMap = L.map('travelMap', {
+    zoomControl: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    dragging: false,
+    touchZoom: false,
+    boxZoom: false,
+    keyboard: false,
+    attributionControl: true,
+    zoomSnap: 0.1
+  });
+
+  /*
+    Mapa claro CARTO Positron.
+    Fundo branco, fronteiras, estradas e nomes
+    dos países e cidades.
+  */
+  L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }
+  ).addTo(travelMap);
+
+  /*
+    Começa por mostrar a Europa inteira.
+  */
+  travelMap.fitBounds(europeBounds, {
+    padding: [8, 8],
+    animate: false
+  });
+
+  /*
+    Pequena pausa para mostrar a Europa.
+    Depois aproxima até Lisboa.
+  */
+  setTimeout(() => {
+
+    travelMap.flyTo(lisbon, 8, {
+      animate: true,
+      duration: 4.5,
+      easeLinearity: 0.2
+    });
+
+    document.getElementById('flightText').textContent =
+      'A nossa viagem começa em Lisboa! 🇵🇹';
+
+    setTimeout(() => {
+
+      document.getElementById('secretText').textContent =
+        'Estamos prontos para levantar voo? 🤫';
+
+      document.getElementById('startFlight').style.display =
+        'inline-block';
+
+    }, 4700);
+
+  }, 1300);
+}
+
+
+/* =========================================
+   ANIMAÇÃO DO AVIÃO
+========================================= */
+
+function startJourney() {
+
+  if (!travelMap || flightStarted) return;
+
+  flightStarted = true;
+
+  const button = document.getElementById('startFlight');
+
+  button.disabled = true;
+  button.style.display = 'none';
+
+  document.getElementById('flightText').textContent =
+    'A preparar a descolagem em Lisboa... 🇵🇹';
+
+  document.getElementById('secretText').textContent =
+    'Aperta o cinto... ✈️';
+
+  /*
+    Criar marcador do avião em Lisboa.
+  */
+  const planeIcon = L.divIcon({
+    className: '',
+    html: '<div class="plane-marker">✈️</div>',
+    iconSize: [42, 42],
+    iconAnchor: [21, 21]
+  });
+
+  planeMarker = L.marker(lisbon, {
+    icon: planeIcon,
+    zIndexOffset: 1000
+  }).addTo(travelMap);
+
+  /*
+    Linha da rota.
+    Começa apenas com o ponto de partida.
+  */
+  routeLine = L.polyline(
+    [lisbon],
+    {
+      color: '#b78a54',
+      weight: 4,
+      opacity: 0.9,
+      dashArray: '9, 10',
+      lineCap: 'round'
+    }
+  ).addTo(travelMap);
+
+  /*
+    Primeiro a câmara afasta-se de Lisboa
+    para mostrar novamente a Europa.
+  */
+  travelMap.flyToBounds(europeBounds, {
+    padding: [8, 8],
+    duration: 3,
+    easeLinearity: 0.2
+  });
+
+  document.getElementById('flightText').textContent =
+    'A afastar-nos de Lisboa...';
+
+  setTimeout(() => {
+
+    document.getElementById('flightText').textContent =
+      'Estamos a sobrevoar a Europa! 🌍';
+
+    animatePlane();
+
+  }, 3200);
+}
+
+
+/* =========================================
+   MOVIMENTO DO AVIÃO
+========================================= */
+
+function animatePlane() {
+
+  const duration = 9500;
+  const startTime = performance.now();
+
+  let cameraApproaching = false;
+
+  function interpolate(start, end, progress) {
+    return start + (end - start) * progress;
+  }
+
+  function getPosition(progress) {
+
+    const segmentCount = flightRoute.length - 1;
+    const scaled = progress * segmentCount;
+
+    const index = Math.min(
+      Math.floor(scaled),
+      segmentCount - 1
     );
 
-    if(progress<1){
-      requestAnimationFrame(animate);
-    }else{
-      document.getElementById('flightText').textContent=
-        'Chegámos ao nosso destino! ❤️';
-      document.getElementById('secretText').textContent=
-        'Surpresa...';
-      document.getElementById('destinationLabel').style.opacity='1';
-      document.getElementById('destinationDot').style.opacity='1';
+    const localProgress = scaled - index;
 
-      setTimeout(()=>{
-        document.getElementById('revealDestination').style.display='block';
-      },1200);
+    const a = flightRoute[index];
+    const b = flightRoute[index + 1];
+
+    return [
+      interpolate(a[0], b[0], localProgress),
+      interpolate(a[1], b[1], localProgress)
+    ];
+  }
+
+  function animate(now) {
+
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1
+    );
+
+    const position = getPosition(progress);
+
+    /*
+      Atualizar posição do avião.
+    */
+    planeMarker.setLatLng(position);
+
+    /*
+      Desenhar a rota progressivamente.
+    */
+    const points = [];
+
+    const segments = 35;
+
+    for (let i = 0; i <= segments; i++) {
+
+      const pointProgress = (i / segments) * progress;
+
+      if (pointProgress <= progress) {
+        points.push(getPosition(pointProgress));
+      }
+    }
+
+    routeLine.setLatLngs(points);
+
+    /*
+      Quando o avião estiver a meio da viagem,
+      a câmara começa a aproximar-se de Madrid.
+    */
+    if (progress >= 0.55 && !cameraApproaching) {
+
+      cameraApproaching = true;
+
+      document.getElementById('flightText').textContent =
+        'Estamos quase a chegar... 🇪🇸';
+
+      travelMap.flyTo(madrid, 6.5, {
+        animate: true,
+        duration: 4,
+        easeLinearity: 0.2
+      });
+    }
+
+    if (progress < 1) {
+
+      requestAnimationFrame(animate);
+
+    } else {
+
+      finishFlight();
+
     }
   }
 
   requestAnimationFrame(animate);
 }
 
-function show(id){
- document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- window.scrollTo(0,0);
+
+/* =========================================
+   CHEGADA A MADRID
+========================================= */
+
+function finishFlight() {
+
+  planeMarker.setLatLng(madrid);
+  routeLine.setLatLngs(flightRoute);
+
+  document.getElementById('flightText').textContent =
+    'Chegámos ao nosso destino! ❤️';
+
+  document.getElementById('secretText').textContent =
+    'Surpresa...';
+
+  /*
+    Aproximação final a Madrid.
+  */
+  travelMap.flyTo(madrid, 9, {
+    animate: true,
+    duration: 3,
+    easeLinearity: 0.2
+  });
+
+  /*
+    Mostrar o nome de Madrid no mapa.
+  */
+  const madridIcon = L.divIcon({
+    className: '',
+    html:
+      '<div style="' +
+      'background:#8b2945;' +
+      'color:white;' +
+      'padding:6px 11px;' +
+      'border-radius:8px;' +
+      'font-size:13px;' +
+      'font-weight:bold;' +
+      'white-space:nowrap;' +
+      'box-shadow:0 2px 8px #0004;' +
+      '">MADRID 🇪🇸</div>',
+    iconSize: [105, 30],
+    iconAnchor: [52, 40]
+  });
+
+  L.marker(madrid, {
+    icon: madridIcon,
+    zIndexOffset: 1100
+  }).addTo(travelMap);
+
+  /*
+    Só revela o destino depois da aproximação.
+  */
+  setTimeout(() => {
+
+    document.getElementById('revealDestination').style.display =
+      'block';
+
+  }, 3100);
 }
-function wrong(message){
- const el=document.getElementById('wrongMessage');
- el.textContent=message;
- el.style.color='#f1c98b';
+
+
+/* =========================================
+   NAVEGAÇÃO ENTRE ECRÃS
+========================================= */
+
+function show(id) {
+
+  document.querySelectorAll('.screen').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+  /*
+    Inicializar o mapa apenas quando chegamos
+    ao ecrã da viagem.
+  */
+  if (id === 'journey') {
+
+    setTimeout(() => {
+
+      initializeTravelMap();
+
+      if (travelMap) {
+        travelMap.invalidateSize();
+      }
+
+    }, 250);
+  }
 }
-function answer(btn,correct,target){
- const el=document.getElementById(target);
- if(!correct){
-   el.textContent='Hmm... não é essa! Tenta outra vez. 😜';
-   el.style.color='#f1c98b';
-   return;
- }
- el.textContent='Muito bem! Sabia que te lembravas. ❤️';
- el.style.color='#f1c98b';
- setTimeout(()=>show(target==='q1msg'?'q2':'journey'),1100);
+
+
+/* =========================================
+   RESPOSTAS ERRADAS
+========================================= */
+
+function wrong(message) {
+
+  const element = document.getElementById('wrongMessage');
+
+  element.textContent = message;
+  element.style.color = '#f1c98b';
 }
-function updateCountdown(){
- const target=new Date('2027-02-26T11:00:00+00:00').getTime();
- let diff=target-Date.now();
- if(diff<=0){
-  document.getElementById('days').textContent='0';
-  document.getElementById('hours').textContent='0';
-  document.getElementById('minutes').textContent='0';
-  document.getElementById('seconds').textContent='0';
-  return;
- }
- document.getElementById('days').textContent=Math.floor(diff/86400000);
- document.getElementById('hours').textContent=Math.floor(diff/3600000)%24;
- document.getElementById('minutes').textContent=Math.floor(diff/60000)%60;
- document.getElementById('seconds').textContent=Math.floor(diff/1000)%60;
+
+
+/* =========================================
+   RESPOSTAS DO QUESTIONÁRIO
+========================================= */
+
+function answer(btn, correct, target) {
+
+  const element = document.getElementById(target);
+
+  if (!correct) {
+
+    element.textContent =
+      'Hmm... não é essa! Tenta outra vez. 😜';
+
+    element.style.color = '#f1c98b';
+
+    return;
+  }
+
+  element.textContent =
+    'Muito bem! Sabia que te lembravas. ❤️';
+
+  element.style.color = '#f1c98b';
+
+  setTimeout(() => {
+
+    show(target === 'q1msg' ? 'q2' : 'journey');
+
+  }, 1100);
 }
+
+
+/* =========================================
+   CONTADOR ATÉ À VIAGEM
+========================================= */
+
+function updateCountdown() {
+
+  const target = new Date(
+    '2027-02-26T11:00:00+00:00'
+  ).getTime();
+
+  const diff = target - Date.now();
+
+  if (diff <= 0) {
+
+    document.getElementById('days').textContent = '0';
+    document.getElementById('hours').textContent = '0';
+    document.getElementById('minutes').textContent = '0';
+    document.getElementById('seconds').textContent = '0';
+
+    return;
+  }
+
+  document.getElementById('days').textContent =
+    Math.floor(diff / 86400000);
+
+  document.getElementById('hours').textContent =
+    Math.floor(diff / 3600000) % 24;
+
+  document.getElementById('minutes').textContent =
+    Math.floor(diff / 60000) % 60;
+
+  document.getElementById('seconds').textContent =
+    Math.floor(diff / 1000) % 60;
+}
+
 updateCountdown();
-setInterval(updateCountdown,1000);
+setInterval(updateCountdown, 1000);
+
 </script>
 </body>
 </html>
